@@ -1,0 +1,19 @@
+#!name=抖音互关好友在线记录（公开版）
+#!date=2026-12-17 19:05:00
+#!desc=【三步用上】1.装好打开开关 2.浏览器打开 douyin.com（自动桌面版），抖音App扫码登录，点「消息」停半分钟 3.收到「已就绪」通知，点开就是看板，建议添加到主屏幕。抖音App不用开，Loon开着即可。【开关】上下线通知：想知道好友上线就开，嫌吵就关，关了照样记录；看板链接：日常关着，链接丢了打开它，1分钟内重新弹通知，看到后关掉。【隐私】登录凭证只存手机本地不上传；后端只存好友昵称/头像/在线时段；看板链接别外发。详细教程看主页 README。
+#!author=@le（自制）
+#!homepage=https://douyin.leemby.us.ci/about
+#!icon=https://lf1-cdn-tos.bytegoofy.com/goofy/ies/douyin_web/public/favicon.ico
+
+[Argument]
+notifyChange = switch,true,tag=上下线通知,desc=好友上线/下线时弹通知
+showBoard = switch,false,tag=看板链接,desc=打开后1分钟内弹通知带你的专属看板链接，点通知进看板，看到后关掉
+
+[Script]
+http-request ^https://www\.douyin\.com/(?!aweme/) script-path=https://raw.githubusercontent.com/abduallahkhan981-ai/douyin-online-loon/main/recorder_public.js, tag=抖音桌面版UA, timeout=10, enable=true
+http-request ^https://www\.douyin\.com/aweme/v1/web/im/(spotlight/relation|user/info)/ script-path=https://raw.githubusercontent.com/abduallahkhan981-ai/douyin-online-loon/main/recorder_public.js, requires-body=true, tag=抖音凭证抓取, timeout=30, enable=true
+cron "*/1 * * * *" script-path=https://raw.githubusercontent.com/abduallahkhan981-ai/douyin-online-loon/main/recorder_public.js, tag=在线轮询, timeout=60, argument=[{notifyChange}], enable=true
+cron "* * * * *" script-path=https://raw.githubusercontent.com/abduallahkhan981-ai/douyin-online-loon/main/recorder_public.js, tag=看板链接, timeout=60, argument=[{notifyChange}], enable={showBoard}
+
+[MITM]
+hostname = www.douyin.com
